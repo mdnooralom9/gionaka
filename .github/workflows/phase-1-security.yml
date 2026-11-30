@@ -1,57 +1,18 @@
-name: Phase 1 security validation
+name: Website validation
 on:
   push:
-    branches: ['security/phase-1']
+    branches: [main, 'security/phase-1']
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  persist-reviewed-artifact:
-    if: github.ref == 'refs/heads/security/phase-1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      actions: read
-    outputs:
-      revision: ${{ steps.save.outputs.revision }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Retrieve exact validated artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 46436517683 --repo mdnooralom9/gionaka --name validated-dependency-files --dir "$RUNNER_TEMP/validated"
-          cd "$RUNNER_TEMP/validated"
-          printf '%s\n' '0cb0ad063dd7e13eaec3f3d4f202ebb6abd32281c6ffea2f17dd8e6e7c6328ae  package.json' '3d8c2018971fbdd3342adff1cdd233ae3f6536309829bb8c62570abfcfc01f49  pnpm-lock.yaml' | sha256sum -c -
-      - name: Save only verified dependency files to isolated branch
-        id: save
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$GITHUB_REF" = refs/heads/security/phase-1
-          cp "$RUNNER_TEMP/validated/package.json" "$RUNNER_TEMP/validated/pnpm-lock.yaml" .
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- package.json pnpm-lock.yaml
-          if ! git diff --cached --quiet; then
-            git commit -m 'security: persist validated framework and dependency patches'
-            gh auth setup-git
-            git push origin HEAD:refs/heads/security/phase-1
-          fi
-          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-  verify-committed:
-    needs: persist-reviewed-artifact
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ needs.persist-reviewed-artifact.outputs.revision }}
           persist-credentials: false
       - name: Install locked dependencies
         run: |
