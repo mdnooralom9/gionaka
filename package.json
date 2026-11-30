@@ -28,26 +28,31 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
-    "postcss": "8.5.18",
+    "postcss": "8.5.23",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3"
   },
   "pnpm": {
     "overrides": {
-      "hono": "4.12.25",
+      "hono": "4.13.16",
       "proxy-addr@>=1.1.0 <2.0.8": "2.0.8",
-      "brace-expansion@<1.1.20": "1.1.20",
-      "brace-expansion@>=3.0.0 <5.0.11": "5.0.11",
       "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
-      "fast-uri@>=3.0.0 <3.1.7": "3.1.7",
-      "postcss@<8.5.18": "8.5.18",
-      "ip-address@<10.3.1": "10.3.1",
       "nanoid@<3.3.18": "3.3.18",
       "browserslist@<4.28.7": "4.28.7",
       "source-map-js@>=1.0.0 <1.2.2": "1.2.2",
       "@modelcontextprotocol/sdk@>=1.3.0 <1.32.0": "1.32.0",
       "zod@<4.6.6": "4.6.6",
-      "body-parser@>=2.0.0 <2.4.0": "2.4.0"
+      "body-parser@>=2.0.0 <2.4.0": "2.4.0",
+      "postcss@<8.5.23": "8.5.23",
+      "@hono/node-server@<2.1.6": "2.1.6",
+      "postcss-selector-parser@>=7.0.0 <7.1.6": "7.1.6",
+      "qs@>=2.2.5 <6.16.1": "6.16.1",
+      "baseline-browser-mapping@>=2.0.0 <2.11.0": "2.11.0",
+      "ip-address@<10.7.4": "10.7.4",
+      "fast-uri@>=3.0.0 <3.1.9": "3.1.9",
+      "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+      "brace-expansion@<1.1.21": "1.1.21",
+      "brace-expansion@>=3.0.0 <5.0.12": "5.0.12"
     }
   }
 }
