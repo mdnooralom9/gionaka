@@ -168,7 +168,7 @@ const sections = [
     [
       "The Gionaka Website primarily provides information about Gionaka, app download access, support resources, and legal information.",
       "The Website does not currently provide Gionaka account registration or login. Main account and platform functionality is provided through the Gionaka mobile App.",
-      "The Gionaka Website does not currently use cookies or similar technologies for its own advertising or analytics purposes.",
+      "The Gionaka Website does not currently use advertising cookies. The production Website may use Vercel Web Analytics to measure visits and general website usage without analytics cookies. For information about this service, see https://vercel.com/docs/analytics/privacy-policy.",
     ],
   ],
 
@@ -196,7 +196,7 @@ const sections = [
     [],
     [
       "You can delete your Gionaka account through the account deletion option available in the App.",
-      "The current account-deletion path is: Settings → Legal & Privacy → Account Deletion Policy.",
+      "The current account-deletion path is: Settings → Legal & Privacy → Account Deletion Policy. If you cannot access the App, you may email PrivacyPolicy@gionaka.com to request deletion of your Gionaka account and associated personal data. Do not send passwords or OTPs. Account ownership must be confirmed before deletion.",
       "Deleting your account will result in the removal of personal data associated with your account, subject to information that Gionaka is required or permitted to retain under applicable law or for legitimate purposes such as security, fraud prevention, dispute resolution, or legal claims.",
     ],
   ],
