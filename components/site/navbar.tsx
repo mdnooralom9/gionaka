@@ -29,7 +29,7 @@ export function Navbar() {
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-all duration-300',
         scrolled
-          ? 'border-b border-border/70 bg-background/80 backdrop-blur-xl'
+          ? 'border-b border-border/70 bg-background/95'
           : 'bg-transparent',
       )}
     ><nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
