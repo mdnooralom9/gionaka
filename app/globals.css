@@ -207,7 +207,7 @@
   .reveal, .reveal.in-view { opacity: 1; animation: none; }
 }
 
-@layer base {
+@layer utilities {
   .text-primary { color: #0e7490; }
   .text-secondary { color: #a34113; }
 }
