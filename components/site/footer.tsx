@@ -56,7 +56,7 @@ export function Footer() {
             </a>
 
             <p className="mt-5 max-w-sm leading-8 text-muted-foreground">
-              Helping local communities connect for work and services through
+              Helping local communities connect for work, shops and services through
               a simple location-based platform.
             </p>
 
