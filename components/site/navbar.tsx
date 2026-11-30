@@ -40,7 +40,7 @@ export function Navbar() {
             width={170}
             height={75}
             className="h-12 w-auto"
-            priority
+            sizes="110px"
           />
           <span className="text-xs font-medium tracking-wide text-muted-foreground sm:text-sm">
             The Digital Labour Chowk
