@@ -223,8 +223,13 @@ export function CategoryCarousel() {
       frame = requestAnimationFrame(tick)
     }
 
-    frame = requestAnimationFrame(tick)
+    // Start decorative motion after the initial page has had time to paint.
+    const start = window.setTimeout(() => {
+      lastTime = performance.now()
+      frame = requestAnimationFrame(tick)
+    }, 2500)
     return () => {
+      clearTimeout(start)
       cancelAnimationFrame(frame)
       observer.disconnect()
       if (interactionTimeout.current) clearTimeout(interactionTimeout.current)
@@ -246,7 +251,7 @@ export function CategoryCarousel() {
     <button type="button" onClick={() => setPaused(v => !v)} aria-label={paused ? 'Play category scrolling' : 'Pause category scrolling'} className="absolute right-3 top-3 z-20 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-slate-800 shadow focus-visible:ring-2 focus-visible:ring-slate-700">{paused ? 'Play' : 'Pause'}</button>
     <div
       ref={scrollerRef}
-      className="scrollbar-none absolute inset-x-2 bottom-2 z-10 flex cursor-grab touch-pan-x gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg bg-background/20 p-1.5 pb-1.5 backdrop-blur-[2px] active:cursor-grabbing sm:inset-x-4 sm:bottom-4 sm:gap-2 sm:p-2"
+      className="scrollbar-none absolute inset-x-2 bottom-2 z-10 flex cursor-grab touch-pan-x gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg bg-background/80 p-1.5 pb-1.5 active:cursor-grabbing sm:inset-x-4 sm:bottom-4 sm:gap-2 sm:p-2"
         onPointerDown={pauseForInteraction}
         onPointerUp={resumeAfterInteraction}
         onPointerCancel={resumeAfterInteraction}
