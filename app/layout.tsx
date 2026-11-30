@@ -14,11 +14,11 @@ const SITE_URL = 'https://gionaka.com'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Gionaka — The Digital Labour Chowk | Find Work & Hire Locally',
+    default: 'Gionaka — Local Jobs, Workers, Shops & Services',
     template: '%s | Gionaka',
   },
   description:
-    'Gionaka is India’s Digital Labour Chowk connecting nearby workers and employers. Find daily work or hire local electricians, plumbers, carpenters, painters, drivers and more. Download the app.',
+    'Gionaka is The Digital Labour Chowk. Find local jobs, hire nearby workers and explore local shops and services through the Gionaka app.',
   keywords: [
     'Gionaka',
     'digital labour chowk',
@@ -30,6 +30,10 @@ export const metadata: Metadata = {
     'carpenter',
     'painter',
     'labour app India',
+    'local shops',
+    'local businesses',
+    'local services',
+    'service providers near me',
   ],
   authors: [{ name: 'Gionaka' }],
   creator: 'Gionaka',
@@ -44,13 +48,13 @@ export const metadata: Metadata = {
     siteName: 'Gionaka',
     title: 'Gionaka — The Digital Labour Chowk',
     description:
-      'Connecting nearby workers and people looking to hire local workers through a location-based platform. Find work or explore local hiring opportunities nearby.',
+      'Find local work, hire nearby workers and explore local shops and services through Gionaka.',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Gionaka — Find Work. Hire Local. Build India.',
+        alt: 'Gionaka — The Digital Labour Chowk',
       },
     ],
   },
@@ -58,9 +62,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Gionaka — The Digital Labour Chowk',
     description:
-      'Find work or hire local workers nearby through Gionaka, The Digital Labour Chowk.',
+      'Find local jobs, workers, shops and services with Gionaka, The Digital Labour Chowk.',
     images: ['/og-image.png'],
-    creator: '@gionaka',
+    creator: '@gionakaxnoor',
   },
   robots: {
     index: true,
@@ -106,9 +110,12 @@ const organizationSchema = {
   url: SITE_URL,
   logo: `${SITE_URL}/icon.svg`,
   description:
-    'India’s Digital Labour Chowk connecting nearby workers with people looking to hire local workers.',
+    'The Digital Labour Chowk, a location-based platform for local work, hiring, shops and services.',
   sameAs: [
     'https://twitter.com/gionakaxnoor',
+    'https://instagram.com/gionakaxnoor',
+    'https://facebook.com/gionakaxnoor',
+    'https://youtube.com/@gionakaxnoor',
   ],
   contactPoint: {
     '@type': 'ContactPoint',
