@@ -12,10 +12,10 @@ export function Hero() {
 
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
         <p className="order-1 mx-auto max-w-xl text-center text-pretty text-lg leading-relaxed text-muted-foreground lg:col-start-1 lg:row-start-2 lg:mx-0 lg:text-left">
-          Gionaka connects you with local jobs, skilled workers, and local service providers near you.
+          Gionaka connects you with local jobs, skilled workers, local shops and service providers near you.
         </p>
 
-        <h1 className="order-2 whitespace-nowrap text-center text-[clamp(1.5rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-tight text-foreground lg:col-start-1 lg:row-start-1 lg:text-left">
+        <h1 className="order-2 text-balance text-center text-[clamp(1.5rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-tight text-foreground lg:col-start-1 lg:row-start-1 lg:text-left">
           <span className="text-primary">Find Work</span>
           <span className="px-2 text-muted-foreground">|</span>
           <span className="text-secondary">Hire Locally</span>
@@ -23,10 +23,10 @@ export function Hero() {
 
         <div className="order-3 grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3 lg:col-start-1 lg:row-start-3 lg:justify-start">
           {[
-            { label: 'Find Work Easily', icon: BriefcaseBusiness },
+            { label: 'Find Local Work', icon: BriefcaseBusiness },
             { label: 'Hire Locally', icon: MapPin },
             { label: 'Connect Directly', icon: Handshake },
-            { label: 'Use Freely', icon: Sparkles },
+            { label: 'Explore Locally', icon: Sparkles },
           ].map(({ label, icon: Icon }) => (
             <span
               key={label}
