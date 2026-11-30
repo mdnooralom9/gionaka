@@ -196,7 +196,7 @@ const sections = [
     [],
     [
       "You can delete your Gionaka account through the account deletion option available in the App.",
-      "The current account-deletion path is: Settings → Legal & Privacy → Account Deletion Policy. If you cannot access the App, you may email PrivacyPolicy@gionaka.com to request deletion of your Gionaka account and associated personal data. Do not send passwords or OTPs. Account ownership must be confirmed before deletion.",
+      "The current account-deletion path is: Settings → Legal & Privacy → Account Deletion Policy. If you cannot access the App, you may email support@gionaka.com to request deletion of your Gionaka account and associated personal data. Do not send passwords or OTPs. Account ownership must be confirmed before deletion.",
       "Deleting your account will result in the removal of personal data associated with your account, subject to information that Gionaka is required or permitted to retain under applicable law or for legitimate purposes such as security, fraud prevention, dispute resolution, or legal claims.",
     ],
   ],
@@ -226,7 +226,7 @@ const sections = [
     [
       "Subject to applicable law, you may have the right to request information about your personal data, request correction or updating of inaccurate information, request erasure where applicable, withdraw consent where processing is based on consent, and exercise other rights available to you under applicable law.",
       "You may also have the right to nominate another individual to exercise your rights in the event of your death or incapacity, as permitted by applicable law.",
-      "To exercise an applicable privacy right, contact us at PrivacyPolicy@gionaka.com.",
+      "To exercise an applicable privacy right, contact us at support@gionaka.com.",
       "We may take reasonable steps to verify your identity before processing a request relating to your personal data.",
     ],
   ],
@@ -235,7 +235,7 @@ const sections = [
     "20. Withdrawal of Consent",
     [],
     [
-      "Where Gionaka processes your personal data based on your consent, you may withdraw that consent by contacting us at PrivacyPolicy@gionaka.com.",
+      "Where Gionaka processes your personal data based on your consent, you may withdraw that consent by contacting us at support@gionaka.com.",
       "Withdrawing consent does not affect the lawfulness of processing that took place before the withdrawal.",
     ],
   ],
@@ -244,7 +244,7 @@ const sections = [
     "21. Grievance Redressal",
     [],
     [
-      "If you have a concern or complaint about how Gionaka handles your personal data or privacy rights, you can contact us at PrivacyPolicy@gionaka.com.",
+      "If you have a concern or complaint about how Gionaka handles your personal data or privacy rights, you can contact us at support@gionaka.com.",
       "Please provide enough information for us to understand and review your concern. Gionaka will respond to grievances within the period required by applicable law.",
     ],
   ],
@@ -264,7 +264,7 @@ const sections = [
     "23. Contact Gionaka",
     [],
     [
-      "For privacy questions, privacy requests, or data-related concerns, contact the Gionaka Privacy Team at PrivacyPolicy@gionaka.com.",
+      "For privacy questions, privacy requests, or data-related concerns, contact the Gionaka Privacy Team at support@gionaka.com.",
       "For general app support, contact Gionaka Support at support@gionaka.com.",
       "Website: gionaka.com",
     ],
