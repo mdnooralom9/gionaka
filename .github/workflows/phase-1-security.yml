@@ -19,7 +19,7 @@ jobs:
           npm install --global pnpm@10.11.0
           pnpm install --frozen-lockfile
       - name: Audit dependencies
-        run: pnpm audit --audit-level high
+        run: pnpm audit --audit-level low
       - name: Lint
         run: pnpm lint
       - name: Typecheck
