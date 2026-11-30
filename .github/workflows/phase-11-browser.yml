@@ -68,9 +68,13 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/browser-tools"
           export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          cat > report.cjs <<'JS'
+          const r=require(process.argv[1]); console.log(JSON.stringify({mode:process.argv[2],scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),issues:Object.values(r.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=="informative"&&a.scoreDisplayMode!=="manual").map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue,details:['color-contrast','heading-order','label-content-name-mismatch','errors-in-console','uses-responsive-images'].includes(a.id)?a.details?.items:undefined}))},null,2))
+          JS
+          node --check report.cjs
           for mode in mobile desktop; do
             args=()
             if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
             npx lighthouse http://127.0.0.1:3000/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$RUNNER_TEMP/lighthouse-$mode.json" --quiet --only-categories=performance,accessibility,best-practices,seo
-            node -e 'const r=require(process.argv[1]); console.log(JSON.stringify({mode:process.argv[2],scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),issues:Object.values(r.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=="informative"&&a.scoreDisplayMode!=="manual").map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue,details:['color-contrast','heading-order','label-content-name-mismatch','errors-in-console','uses-responsive-images'].includes(a.id)?a.details?.items:undefined}))},null,2))' "$RUNNER_TEMP/lighthouse-$mode.json" "$mode"
+            node report.cjs "$RUNNER_TEMP/lighthouse-$mode.json" "$mode"
           done
