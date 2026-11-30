@@ -203,7 +203,7 @@ export const faqSections = [
         </p>
 
         <p>
-          To use Gionaka, you must meet the <strong>minimum legal working age in your country</strong> and comply with all applicable local laws and regulations.
+          Gionaka is intended for individuals who are <strong>18 years of age or older</strong>. Users must comply with all applicable local laws and regulations.
         </p>
 
         <p>
