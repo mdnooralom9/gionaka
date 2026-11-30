@@ -1,0 +1,76 @@
+name: Website browser and Lighthouse audit
+on:
+  push:
+    branches: ['security/phase-1']
+    paths: ['.github/workflows/phase-11-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and start website
+        run: |
+          npm install --global pnpm@10.11.0
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level low
+          pnpm build
+          pnpm start --hostname 127.0.0.1 > "$RUNNER_TEMP/website.log" 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:3000/ >/dev/null
+      - name: Install isolated browser test tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/browser-tools"
+          cd "$RUNNER_TEMP/browser-tools"
+          npm init -y
+          npm install --save-exact playwright@1.56.1 lighthouse@12.8.2
+          npx playwright install --with-deps chromium
+      - name: Test rendered pages
+        run: |
+          cd "$RUNNER_TEMP/browser-tools"
+          cat > smoke.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const base='http://127.0.0.1:3000';
+            const failures=[];
+            for(const width of [320,390,768,1440]){
+              const page=await browser.newPage({viewport:{width,height:900}});
+              page.on('pageerror',e=>failures.push('Browser error: '+e.message));
+              for(const route of ['/','/privacy','/terms','/help']){
+                const response=await page.goto(base+route,{waitUntil:'networkidle'});
+                const info=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll('h1').length,canonical:document.querySelector('link[rel=canonical]')?.href,overflow:document.documentElement.scrollWidth>innerWidth+1,brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src'))}));
+                console.log(JSON.stringify({width,route,status:response.status(),...info}));
+                if(response.status()!==200||info.h1!==1||!info.canonical||info.overflow||info.brokenImages.length)failures.push(JSON.stringify({width,route,...info}));
+              }
+              await page.goto(base);
+              const links=await page.locator('a[href]').evaluateAll(as=>[...new Set(as.map(a=>a.getAttribute('href')))]);
+              for(const link of links){
+                if(link.startsWith('#')&&link.length>1&&!(await page.evaluate(id=>!!document.getElementById(id),link.slice(1))))failures.push('Missing anchor '+link);
+                if(link.startsWith('/')&&!link.startsWith('//')){const r=await page.request.get(base+link);if(!r.ok())failures.push('Broken internal link '+link);}
+              }
+              await page.close();
+            }
+            const p=await browser.newPage();
+            for(const route of ['/robots.txt','/sitemap.xml']){const r=await p.request.get(base+route);console.log(route,r.status(),await r.text());if(!r.ok())failures.push(route);}
+            await browser.close();
+            if(failures.length){console.error(JSON.stringify(failures));process.exitCode=1;}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node smoke.cjs
+      - name: Measure Lighthouse scores
+        if: ${{ !cancelled() }}
+        run: |
+          cd "$RUNNER_TEMP/browser-tools"
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for mode in mobile desktop; do
+            args=()
+            if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+            npx lighthouse http://127.0.0.1:3000/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$RUNNER_TEMP/lighthouse-$mode.json" --quiet --only-categories=performance,accessibility,best-practices,seo
+            node -e 'const r=require(process.argv[1]); console.log(JSON.stringify({mode:process.argv[2],scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),issues:Object.values(r.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=="informative"&&a.scoreDisplayMode!=="manual").map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue}))},null,2))' "$RUNNER_TEMP/lighthouse-$mode.json" "$mode"
+          done
