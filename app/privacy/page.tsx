@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description:
     "Read Gionaka's Privacy Policy to understand how personal data is collected, used, protected, and managed across the Gionaka app and website.",
   alternates: { canonical: 'https://gionaka.com/privacy' },
+  openGraph: { title: 'Privacy Policy | Gionaka', url: 'https://gionaka.com/privacy' },
+  twitter: { card: 'summary', title: 'Privacy Policy | Gionaka' },
 }
 
 const sections = [
