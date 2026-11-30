@@ -73,9 +73,9 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
               Legal
-            </h3>
+            </h2>
 
             <ul className="mt-5 space-y-3">
               {legalLinks.map((link) => (
@@ -94,9 +94,9 @@ export function Footer() {
 
           {/* Social */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
               Follow Us
-            </h3>
+            </h2>
 
             <p className="mt-5 text-sm leading-6 text-muted-foreground">
               Stay connected for updates, new features, and announcements.
