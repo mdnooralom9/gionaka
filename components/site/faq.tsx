@@ -81,6 +81,7 @@ export function Faq() {
                 <div
                   id={`home-faq-answer-${index}`}
                   role="region"
+                  inert={!isOpen}
                   className={cn('grid transition-all duration-300 ease-out', isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}
                 >
                   <div className="overflow-hidden">
