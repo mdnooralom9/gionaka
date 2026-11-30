@@ -317,7 +317,7 @@ export default function PrivacyPage() {
       </section>
 
       <article className="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16">
-        <div className="mx-auto max-w-3xl space-y-12 text-[15px] leading-8 text-muted-foreground">
+        <div className="mx-auto max-w-3xl space-y-12 [overflow-wrap:anywhere] text-[15px] leading-8 text-muted-foreground">
           {sections.map(([title, paragraphs, bullets]) => (
             <section key={title}>
               <h2 className="mb-5 text-2xl font-bold leading-tight text-foreground md:text-3xl">
