@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import { BriefcaseBusiness, Handshake, MapPin, Sparkles } from 'lucide-react'
 import { DownloadAppButton } from './store-buttons'
 import { CategoryCarousel } from './categories'
@@ -41,16 +40,17 @@ export function Hero() {
         <div className="relative order-4 flex w-full justify-center lg:col-start-2 lg:row-span-4 lg:row-start-1">
           <div className="relative aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
             <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-              <Image
-                src="/local-hiring-success.webp"
-              alt="A happy local customer watches a skilled worker complete a service job"
-              fill
-              priority
-              fetchPriority="high"
-              quality={80}
-              className="object-cover"
-                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 576px, (max-width: 1200px) 46vw, 536px"
-              />
+              {/* Static responsive artwork avoids runtime image transformations. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img
+      src="/hero-768.webp"
+      srcSet="/hero-384.webp 384w, /hero-480.webp 480w, /hero-640.webp 640w, /hero-768.webp 768w, /hero-1024.webp 1024w"
+      sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 576px, (max-width: 1200px) 46vw, 536px"
+      alt="A happy local customer watches a skilled worker complete a service job"
+      fetchPriority="high"
+      loading="eager"
+      className="absolute inset-0 h-full w-full object-cover"
+    />
               <CategoryCarousel />
             </div>
           </div>
