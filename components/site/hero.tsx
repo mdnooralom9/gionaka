@@ -38,7 +38,7 @@ export function Hero() {
         </div>
 
         <div className="relative order-4 flex w-full justify-center lg:col-start-2 lg:row-span-4 lg:row-start-1">
-          <div className="relative aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
+          <div className="relative aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-primary/10">
             <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
               {/* Static responsive artwork avoids runtime image transformations. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
