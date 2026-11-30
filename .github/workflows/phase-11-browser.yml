@@ -69,9 +69,11 @@ jobs:
           cd "$RUNNER_TEMP/browser-tools"
           export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
           cat > report.cjs <<'JS'
-          const r=require(process.argv[1]); console.log(JSON.stringify({mode:process.argv[2],scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),issues:Object.values(r.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=="informative"&&a.scoreDisplayMode!=="manual").map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue,details:['color-contrast','heading-order','label-content-name-mismatch','errors-in-console','uses-responsive-images'].includes(a.id)?a.details?.items:undefined}))},null,2))
+          const r=JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8')); if(!r.categories||!r.audits) throw new Error('Invalid Lighthouse report'); console.log(JSON.stringify({mode:process.argv[3],scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),issues:Object.values(r.audits).filter(a=>a.score!==null&&a.score<1&&a.scoreDisplayMode!=="informative"&&a.scoreDisplayMode!=="manual").map(a=>({id:a.id,title:a.title,score:a.score,displayValue:a.displayValue,details:['color-contrast','heading-order','label-content-name-mismatch','errors-in-console','uses-responsive-images'].includes(a.id)?a.details?.items:undefined}))},null,2))
           JS
           node --check report.cjs
+          printf '%s\n' '{"categories":{"seo":{"score":1}},"audits":{}}' > "$RUNNER_TEMP/report-smoke.json"
+          node report.cjs "$RUNNER_TEMP/report-smoke.json" smoke
           for mode in mobile desktop; do
             args=()
             if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
