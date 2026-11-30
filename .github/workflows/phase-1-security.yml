@@ -5,63 +5,63 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  persist-reviewed-artifact:
+    if: github.ref == 'refs/heads/security/phase-1'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      revision: ${{ steps.save.outputs.revision }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Set up Node and pnpm
+      - name: Retrieve exact validated artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node --version
+          gh run download 46436517683 --repo mdnooralom9/gionaka --name validated-dependency-files --dir "$RUNNER_TEMP/validated"
+          cd "$RUNNER_TEMP/validated"
+          printf '%s\n' '0cb0ad063dd7e13eaec3f3d4f202ebb6abd32281c6ffea2f17dd8e6e7c6328ae  package.json' '3d8c2018971fbdd3342adff1cdd233ae3f6536309829bb8c62570abfcfc01f49  pnpm-lock.yaml' | sha256sum -c -
+      - name: Save only verified dependency files to isolated branch
+        id: save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/security/phase-1
+          cp "$RUNNER_TEMP/validated/package.json" "$RUNNER_TEMP/validated/pnpm-lock.yaml" .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json pnpm-lock.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m 'security: persist validated framework and dependency patches'
+            gh auth setup-git
+            git push origin HEAD:refs/heads/security/phase-1
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  verify-committed:
+    needs: persist-reviewed-artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ needs.persist-reviewed-artifact.outputs.revision }}
+          persist-credentials: false
+      - name: Install locked dependencies
+        run: |
           npm install --global pnpm@10.11.0
-          pnpm --version
-      - name: Upgrade security dependencies
-        id: upgrade
-        run: |
-          pnpm add --save-exact next@16.4.6 react@19.2.9 react-dom@19.2.9
-          pnpm add --save-dev --save-exact eslint-config-next@16.4.6
-          node <<'JS'
-          const fs = require('node:fs');
-          const p = JSON.parse(fs.readFileSync('package.json','utf8'));
-          p.pnpm ??= {};
-          p.pnpm.overrides = {...p.pnpm.overrides,
-            'proxy-addr@>=1.1.0 <2.0.8':'2.0.8',
-            'brace-expansion@<1.1.20':'1.1.20',
-            'brace-expansion@>=3.0.0 <5.0.11':'5.0.11',
-            'js-yaml@>=4.0.0 <4.3.2':'4.3.2',
-            'fast-uri@>=3.0.0 <3.1.7':'3.1.7',
-            'postcss@<8.5.18':'8.5.18',
-            'ip-address@<10.3.1':'10.3.1',
-            'nanoid@<3.3.18':'3.3.18',
-            'browserslist@<4.28.7':'4.28.7',
-            'source-map-js@>=1.0.0 <1.2.2':'1.2.2',
-            '@modelcontextprotocol/sdk@>=1.3.0 <1.32.0':'1.32.0',
-            'zod@<4.6.6':'4.6.6',
-            'body-parser@>=2.0.0 <2.4.0':'2.4.0'
-          };
-          p.devDependencies.postcss = '8.5.18';
-          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
-          JS
-          pnpm install --no-frozen-lockfile
           pnpm install --frozen-lockfile
       - name: Audit dependencies
         run: pnpm audit --audit-level high
       - name: Lint
-        if: ${{ !cancelled() && steps.upgrade.outcome == 'success' }}
         run: pnpm lint
       - name: Typecheck
-        if: ${{ !cancelled() && steps.upgrade.outcome == 'success' }}
         run: pnpm exec tsc --noEmit
       - name: Build
-        if: ${{ !cancelled() && steps.upgrade.outcome == 'success' }}
         run: pnpm build
-      - name: Upload validated dependency files
-        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
-        with:
-          name: validated-dependency-files
-          path: |
-            package.json
-            pnpm-lock.yaml
-          retention-days: 3
