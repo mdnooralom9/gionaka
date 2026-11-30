@@ -35,8 +35,8 @@ export function CategoriesServices() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow="Categories & Services"
-          title="Find the Right Local Worker for Your Needs"
-          description="Gionaka gives you access to a wide range of local work and service categories, with relevant sub-categories to help you find exactly what you need. Choose your requirement, explore suitable options, and connect with nearby workers or service providers."
+          title="Explore Local Workers, Shops & Services"
+          description="Explore local work, shops and everyday services through Gionaka. Browse relevant categories and sub-categories in the app to connect with people and businesses near you."
         />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
