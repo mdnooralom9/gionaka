@@ -46,8 +46,10 @@ export function Hero() {
               alt="A happy local customer watches a skilled worker complete a service job"
               fill
               priority
+              fetchPriority="high"
+              quality={80}
               className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 576px, (max-width: 1200px) 46vw, 536px"
               />
               <CategoryCarousel />
             </div>
