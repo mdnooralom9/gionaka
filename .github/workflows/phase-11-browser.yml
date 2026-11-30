@@ -1,4 +1,5 @@
 name: Website browser and Lighthouse audit
+# Validate generated static responsive hero assets.
 on:
   push:
     branches: ['security/phase-1']
