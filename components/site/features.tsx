@@ -67,8 +67,8 @@ export function Features() {
     <section id="features" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
       <SectionHeading
         eyebrow="Features"
-        title="Everything You Need to Find Work or Hire Locally"
-        description="Gionaka makes it easy to find work, hire local professionals, connect nearby, and communicate directly—all in one simple platform."
+        title="Find Work, Hire Locally & Explore Nearby Services"
+        description="Explore local jobs, nearby workers, local shops and services, and connect directly through the Gionaka app."
       />
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
