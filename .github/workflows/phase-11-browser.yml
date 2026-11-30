@@ -61,6 +61,36 @@ jobs:
             }
             const p=await browser.newPage();
             for(const route of ['/robots.txt','/sitemap.xml']){const r=await p.request.get(base+route);console.log(route,r.status(),await r.text());if(!r.ok())failures.push(route);}
+            const expectedPaths=['/','/privacy','/terms','/help'];
+            for(const route of expectedPaths){
+              const response=await p.request.get(base+route);
+              const headers=response.headers();
+              const required={
+                'x-frame-options':'DENY',
+                'x-content-type-options':'nosniff',
+                'referrer-policy':'strict-origin-when-cross-origin'
+              };
+              for(const [key,value] of Object.entries(required)){
+                if(headers[key]!==value)failures.push(route+' missing or incorrect '+key);
+              }
+              const csp=headers['content-security-policy']||'';
+              for(const directive of ["frame-ancestors 'none'","object-src 'none'","base-uri 'self'"]){
+                if(!csp.includes(directive))failures.push(route+' missing CSP '+directive);
+              }
+              await p.goto(base+route,{waitUntil:'domcontentloaded'});
+              const canonical=await p.locator('link[rel=canonical]').getAttribute('href');
+              const expected='https://gionaka.com'+(route==='/'?'':route);
+              if(canonical?.replace(/\/$/,'')!==expected)failures.push(route+' unexpected canonical '+canonical);
+            }
+            const sitemap=await (await p.request.get(base+'/sitemap.xml')).text();
+            const actual=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1].replace(/\/$/,'')).sort();
+            const expected=expectedPaths.map(route=>'https://gionaka.com'+(route==='/'?'':route)).sort();
+            if(JSON.stringify(actual)!==JSON.stringify(expected))failures.push('Unexpected sitemap URLs '+JSON.stringify(actual));
+            const robots=await (await p.request.get(base+'/robots.txt')).text();
+            if(!robots.includes('Sitemap: https://gionaka.com/sitemap.xml')||!robots.includes('Allow: /'))failures.push('Incorrect robots directives');
+            await p.goto(base+'/help#faq');
+            if(!(await p.locator('#faq').count()))failures.push('Missing /help#faq anchor');
+            console.log('Release checks: security headers, exact canonicals, sitemap, robots, help anchor');
             await browser.close();
             if(failures.length){console.error(JSON.stringify(failures));process.exitCode=1;}
           })().catch(e=>{console.error(e);process.exitCode=1});
