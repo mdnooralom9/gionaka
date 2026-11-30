@@ -4,7 +4,7 @@ import { ArrowLeft, FileText } from 'lucide-react'
 import { Footer } from '@/components/site/footer'
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions | Gionaka',
+  title: 'Terms & Conditions',
   description:
     "Read Gionaka's Terms & Conditions to understand the rules, responsibilities, and conditions that apply when using the Gionaka app and services.",
   alternates: { canonical: 'https://gionaka.com/terms' },
