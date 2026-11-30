@@ -1,0 +1,72 @@
+name: Phase 1 security diagnostics
+on:
+  push:
+    branches: ['security/phase-1']
+    paths:
+      - '.github/workflows/phase-1-diagnostics.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Collect dependency advisory details
+        run: |
+          npm install --global pnpm@10.11.0
+          pnpm install --frozen-lockfile --ignore-scripts
+          set +e
+          pnpm audit --json > "$RUNNER_TEMP/audit.json"
+          status=$?
+          set -e
+          export AUDIT_STATUS="$status"
+          node <<'JS'
+          const fs = require('node:fs');
+          const a = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/audit.json','utf8'));
+          if (!a.advisories || typeof a.advisories !== 'object' || !a.metadata?.vulnerabilities || Number(process.env.AUDIT_STATUS)>1) throw new Error('Audit data unavailable or malformed');
+          console.log(JSON.stringify({counts:a.metadata.vulnerabilities,advisories:Object.values(a.advisories).map(v=>({package:v.module_name,severity:v.severity,affected:v.vulnerable_versions,patched:v.patched_versions,url:v.url,paths:(v.findings||[]).flatMap(f=>f.paths||[]).slice(0,10)}))},null,2));
+          JS
+      - name: Scan reachable Git history for common secret signatures
+        run: |
+          python3 <<'PY'
+          import re, subprocess
+          patterns = {
+              'private-key': rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----',
+              'github-token': rb'(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})',
+              'aws-access-key-id': rb'(?:AKIA|ASIA)[A-Z0-9]{16}',
+              'google-api-key': rb'AIza[A-Za-z0-9_-]{35}',
+              'stripe-secret-key': rb'(?:sk_live_|rk_live_)[A-Za-z0-9]{16,}',
+              'firebase-service-account': rb'"private_key"\s*:\s*"[^"]{20,}',
+              'bearer-like-credential': rb'(?i)(?:api[_-]?key|client[_-]?secret|access[_-]?token|password)\s*[:=]\s*["\x27][A-Za-z0-9_./+=-]{24,}["\x27]'
+          }
+          pats={k:re.compile(v) for k,v in patterns.items()}
+          objects=subprocess.check_output(['git','rev-list','--objects','--all']).splitlines()
+          seen=set(); findings=[]; skipped=0
+          for item in objects:
+              parts=item.split(b' ',1)
+              if len(parts)!=2: continue
+              oid,path=parts
+              if oid in seen: continue
+              seen.add(oid)
+              kind=subprocess.check_output(['git','cat-file','-t',oid]).strip()
+              if kind!=b'blob': continue
+              size=int(subprocess.check_output(['git','cat-file','-s',oid]))
+              if size>5_000_000: skipped+=1; continue
+              data=subprocess.check_output(['git','cat-file','blob',oid])
+              if b'\x00' in data[:8192]: continue
+              # Exclude scanner definition itself, not other project files.
+              if path==b'.github/workflows/phase-1-diagnostics.yml': continue
+              for name,rx in pats.items():
+                  for hit in rx.finditer(data):
+                      findings.append((oid.decode(),path.decode('utf-8','replace'),name,data.count(b'\n',0,hit.start())+1))
+          print('Candidate matches:',len(findings),'large blobs skipped:',skipped)
+          for oid,path,kind,line in findings[:100]:
+              print(f'{kind} | {oid[:12]} | {path} | line {line}')
+          print('Heuristic scan only; no credential values printed. Does not cover unreachable commits, deleted remote refs, or binary/oversized objects.')
+          PY
