@@ -35,7 +35,7 @@ export function Navbar() {
     ><nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
          <div className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-3">
           <Image
-            src="/gionaka-logo.png"
+            src="/gionaka-logo.webp"
             alt="Gionaka"
             width={170}
             height={75}

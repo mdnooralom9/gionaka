@@ -42,7 +42,7 @@ export function Hero() {
           <div className="relative aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
             <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
               <Image
-                src="/local-hiring-success.png"
+                src="/local-hiring-success.webp"
               alt="A happy local customer watches a skilled worker complete a service job"
               fill
               priority
