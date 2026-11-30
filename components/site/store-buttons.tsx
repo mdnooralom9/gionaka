@@ -35,7 +35,8 @@ function getDownloadUrl() {
 export function DownloadAppButton({ className }: { className?: string }) {
   return (
     <a
-      href={getDownloadUrl()}
+      href={PLAY_STORE_URL}
+      onClick={(event) => { event.currentTarget.href = getDownloadUrl() }}
       target="_blank"
       rel="noreferrer"
       className={cn(
@@ -58,7 +59,7 @@ export function StickyDownloadApp() {
 
   useEffect(() => {
     const hero = document.getElementById('top')
-    if (!hero) return
+    if (!hero || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(([entry]) => setIsVisible(!entry.isIntersecting), { threshold: 0.05 })
     observer.observe(hero)
     return () => observer.disconnect()
@@ -70,7 +71,7 @@ export function StickyDownloadApp() {
         'fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-all duration-300',
         isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
       )}
-      aria-hidden={!isVisible}
+      inert={!isVisible}
     >
       <DownloadAppButton className="w-full max-w-[420px] bg-primary/95 shadow-2xl backdrop-blur-md" />
     </div>
