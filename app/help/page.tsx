@@ -122,7 +122,7 @@ const helpSections = [
         <p>
           Follow the instructions to permanently delete your account.
         </p>
-        <p>Cannot access the app? <a className="font-semibold underline" href="mailto:PrivacyPolicy@gionaka.com?subject=Gionaka%20Account%20Deletion%20Request">Email a Gionaka account deletion request</a>. Do not share your OTP or password. Account ownership must be confirmed before deletion.</p>
+        <p>Cannot access the app? <a className="font-semibold underline" href="mailto:support@gionaka.com?subject=Gionaka%20Account%20Deletion%20Request">Email a Gionaka account deletion request</a>. Do not share your OTP or password. Account ownership must be confirmed before deletion.</p>
 
         <p>
           Please note that account deletion is permanent and cannot be undone.
@@ -334,7 +334,7 @@ export const faqSections = [
         <p>
           Follow the instructions to permanently delete your account.
         </p>
-        <p>Cannot access the app? <a className="font-semibold underline" href="mailto:PrivacyPolicy@gionaka.com?subject=Gionaka%20Account%20Deletion%20Request">Email a Gionaka account deletion request</a>. Do not share your OTP or password. Account ownership must be confirmed before deletion.</p>
+        <p>Cannot access the app? <a className="font-semibold underline" href="mailto:support@gionaka.com?subject=Gionaka%20Account%20Deletion%20Request">Email a Gionaka account deletion request</a>. Do not share your OTP or password. Account ownership must be confirmed before deletion.</p>
       </>
     ),
   },
