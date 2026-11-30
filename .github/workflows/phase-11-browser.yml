@@ -4,6 +4,8 @@ on:
   push:
     branches: ['security/phase-1']
     paths: ['.github/workflows/phase-11-browser.yml', 'app/**', 'components/**', 'public/**', 'next.config.mjs']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
