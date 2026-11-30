@@ -43,7 +43,7 @@ export function DownloadAppButton({ className }: { className?: string }) {
         'group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-primary px-7 py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         className,
       )}
-      aria-label="Download Gionaka app"
+      aria-label="Download App — Gionaka"
     >
       <span className="flex items-center gap-2" aria-hidden="true">
         <GooglePlayIcon className="size-6" />
