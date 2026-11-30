@@ -1,0 +1,40 @@
+name: Phase 1 security validation
+on:
+  push:
+    branches: ['security/phase-1']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node and pnpm
+        run: |
+          node --version
+          npm install --global pnpm@10.11.0
+          pnpm --version
+      - name: Upgrade security dependencies
+        run: |
+          pnpm add --save-exact next@16.4.6 react@19.2.9 react-dom@19.2.9
+          pnpm add --save-dev --save-exact eslint-config-next@16.4.6
+          pnpm install --frozen-lockfile
+      - name: Audit dependencies
+        run: pnpm audit --audit-level high
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+      - name: Build
+        run: pnpm build
+      - name: Upload validated dependency files
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: validated-dependency-files
+          path: |
+            package.json
+            pnpm-lock.yaml
+          retention-days: 3
