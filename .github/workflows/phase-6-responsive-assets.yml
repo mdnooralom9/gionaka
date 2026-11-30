@@ -1,0 +1,72 @@
+name: Generate responsive static artwork
+on:
+  push:
+    branches: ['security/phase-1']
+    paths: ['.github/workflows/phase-6-responsive-assets.yml']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Generate responsive WebP files
+        run: |
+          python3 -m venv "$RUNNER_TEMP/image-env"
+          "$RUNNER_TEMP/image-env/bin/pip" install Pillow
+          "$RUNNER_TEMP/image-env/bin/python" <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          root = Path('public')
+          with Image.open(root/'local-hiring-success.png') as original:
+              original = ImageOps.exif_transpose(original).convert('RGB')
+              for width in (480, 768, 1080, 1440):
+                  im = original.copy()
+                  im.thumbnail((width, 3000), Image.Resampling.LANCZOS)
+                  dest = root/f'hero-{width}.webp'
+                  im.save(dest, 'WEBP', quality=72, method=6)
+                  print(dest, im.size, dest.stat().st_size)
+                  assert im.width == width, 'Source width too small'
+          PY
+          python3 <<'PY'
+          from pathlib import Path
+          p=Path('components/site/hero.tsx')
+          s=p.read_text()
+          start=s.index('              <Image')
+          end=s.index('/>',start)+2
+          s=s[:start]+'''              {/* Static responsive artwork avoids runtime image transformations. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hero-768.webp"
+                srcSet="/hero-480.webp 480w, /hero-768.webp 768w, /hero-1080.webp 1080w, /hero-1440.webp 1440w"
+                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 576px, (max-width: 1200px) 46vw, 536px"
+                alt="A happy local customer watches a skilled worker complete a service job"
+                fetchPriority="high"
+                loading="eager"
+                className="absolute inset-0 h-full w-full object-cover"
+              />'''+s[end:]
+          p.write_text(s.replace("import Image from 'next/image'\n",""))
+          PY
+      - name: Validate website
+        run: |
+          npm install --global pnpm@10.11.0
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level low
+          pnpm lint
+          pnpm exec tsc --noEmit
+          pnpm build
+      - name: Commit generated assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/security/phase-1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/hero-*.webp components/site/hero.tsx
+          git commit -m 'perf: serve pre-generated responsive hero artwork'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/security/phase-1
