@@ -69,11 +69,11 @@
   --popover: #ffffff;
   --popover-foreground: #1f2937;
   --primary: #0cc0df;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #1f2937;
   --brand: #0cc0df;
   --brand-foreground: #ffffff;
   --secondary: #ff914d;
-  --secondary-foreground: #ffffff;
+  --secondary-foreground: #1f2937;
   --muted: #f3f6f8;
   --muted-foreground: #64748b;
   --accent: #ecfeff;
@@ -195,15 +195,19 @@
 }
 
 .reveal {
-  opacity: 0;
+  opacity: 1;
 }
 
 .reveal.in-view {
-  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-  }
+  html { scroll-behavior: auto; }
+  .reveal, .reveal.in-view { opacity: 1; animation: none; }
+}
+
+@layer base {
+  .text-primary { color: #0e7490; }
+  .text-secondary { color: #a34113; }
 }
