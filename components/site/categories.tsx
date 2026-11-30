@@ -204,13 +204,18 @@ export function CategoryCarousel() {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let frame = 0
     let lastTime = performance.now()
+    let visible = false
+    const node = scrollerRef.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+    observer.observe(node)
 
     const tick = (time: number) => {
       const scroller = scrollerRef.current
       const delta = time - lastTime
       lastTime = time
 
-      if (scroller && !isInteracting && !document.hidden && scroller.getBoundingClientRect().bottom > 0 && scroller.getBoundingClientRect().top < window.innerHeight) {
+      if (scroller && !isInteracting && !document.hidden && visible) {
         scroller.scrollLeft += delta * 0.035
         const loopPoint = (scroller.scrollWidth - scroller.clientWidth) / 2
         if (scroller.scrollLeft >= loopPoint) scroller.scrollLeft -= loopPoint
@@ -221,6 +226,7 @@ export function CategoryCarousel() {
     frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
       if (interactionTimeout.current) clearTimeout(interactionTimeout.current)
     }
   }, [isInteracting, paused])
@@ -237,7 +243,7 @@ export function CategoryCarousel() {
 
   return (
     <>
-    <button type="button" onClick={() => setPaused(v => !v)} aria-label={paused ? 'Resume category scrolling' : 'Pause category scrolling'} className="absolute right-3 top-3 z-20 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-slate-800 shadow focus-visible:ring-2 focus-visible:ring-slate-700">{paused ? 'Play' : 'Pause'}</button>
+    <button type="button" onClick={() => setPaused(v => !v)} aria-label={paused ? 'Play category scrolling' : 'Pause category scrolling'} className="absolute right-3 top-3 z-20 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-slate-800 shadow focus-visible:ring-2 focus-visible:ring-slate-700">{paused ? 'Play' : 'Pause'}</button>
     <div
       ref={scrollerRef}
       className="scrollbar-none absolute inset-x-2 bottom-2 z-10 flex cursor-grab touch-pan-x gap-1.5 overflow-x-auto overscroll-x-contain rounded-lg bg-background/20 p-1.5 pb-1.5 backdrop-blur-[2px] active:cursor-grabbing sm:inset-x-4 sm:bottom-4 sm:gap-2 sm:p-2"
@@ -260,7 +266,7 @@ export function CategoryCarousel() {
               className="flex h-10 w-max shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-2.5 shadow-sm sm:h-11 sm:px-3"
             >
               <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              <h3 className="whitespace-nowrap text-xs font-semibold text-foreground sm:text-sm">{category.label}</h3>
+              <span className="whitespace-nowrap text-xs font-semibold text-foreground sm:text-sm">{category.label}</span>
             </article>
           )
         })}
