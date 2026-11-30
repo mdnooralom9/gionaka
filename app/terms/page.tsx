@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description:
     "Read Gionaka's Terms & Conditions to understand the rules, responsibilities, and conditions that apply when using the Gionaka app and services.",
   alternates: { canonical: 'https://gionaka.com/terms' },
+  openGraph: { title: 'Terms & Conditions | Gionaka', url: 'https://gionaka.com/terms' },
+  twitter: { card: 'summary', title: 'Terms & Conditions | Gionaka' },
 }
 
 const sections = [
