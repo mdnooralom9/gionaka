@@ -269,7 +269,7 @@ const sections = [
     "Gionaka provides a grievance mechanism for users to raise complaints concerning the App, user activity, user-generated information, or other matters relating to the platform.",
     "The designated Grievance Officer for Gionaka is Md Noor Alom.",
     "Grievance Officer — Md Noor Alom",
-    "Email — PrivacyPolicy@gionaka.com",
+    "Email — support@gionaka.com",
     "Please provide sufficient information to allow the issue to be reviewed.",
     "Gionaka will handle complaints in accordance with applicable law and the applicable grievance process.",
   ],
@@ -298,7 +298,7 @@ const sections = [
     "24. Contact Gionaka",
     [
       "For questions about these Terms, contact Gionaka Support at support@gionaka.com.",
-      "For privacy or grievance-related matters, contact PrivacyPolicy@gionaka.com.",
+      "For privacy or grievance-related matters, contact support@gionaka.com.",
       "Website: gionaka.com",
     ],
     [],
