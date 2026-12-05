@@ -168,7 +168,7 @@ const sections = [
     [
       "The Gionaka Website primarily provides information about Gionaka, app download access, support resources, and legal information.",
       "The Website does not currently provide Gionaka account registration or login. Main account and platform functionality is provided through the Gionaka mobile App.",
-      "The Gionaka Website does not currently use advertising cookies. The production Website may use Vercel Web Analytics to measure visits and general website usage without analytics cookies. For information about this service, see https://vercel.com/docs/analytics/privacy-policy.",
+      "The Gionaka Website does not currently use advertising cookies or website analytics trackers. Hosting and security providers may process technical request information to deliver and protect the Website.",
     ],
   ],
 
