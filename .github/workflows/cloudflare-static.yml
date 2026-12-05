@@ -1,0 +1,46 @@
+name: Cloudflare static validation
+on:
+  push:
+    branches: ['cloudflare/migration']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  static-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install and validate
+        run: |
+          npm install --global pnpm@10.11.0
+          pnpm install --frozen-lockfile
+          pnpm audit --audit-level low
+          pnpm lint
+          pnpm exec tsc --noEmit
+      - name: Export static website
+        env:
+          GIONAKA_STATIC_EXPORT: '1'
+        run: pnpm build
+      - name: Verify static output
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          root=Path('out')
+          for file in ['index.html','privacy/index.html','terms/index.html','help/index.html','404.html','robots.txt','sitemap.xml','_headers','hero-384.webp','hero-1024.webp']:
+              p=root/file
+              assert p.is_file() and p.stat().st_size, file
+              print('PASS',file,p.stat().st_size)
+          for path in ['','privacy/','terms/','help/']:
+              html=(root/path/'index.html').read_text()
+              assert '/_next/image?' not in html, path
+              assert '@vercel/analytics' not in html, path
+              assert 'PrivacyPolicy@gionaka.com' not in html, path
+          urls={el.text for el in ET.parse(root/'sitemap.xml').getroot().iter() if el.tag.endswith('}loc')}
+          assert urls=={'https://gionaka.com','https://gionaka.com/privacy','https://gionaka.com/terms','https://gionaka.com/help'}, urls
+          print('Static export assertions PASS')
+          PY
