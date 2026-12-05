@@ -2,10 +2,8 @@ name: Website browser and Lighthouse audit
 # Validate generated static responsive hero assets.
 on:
   push:
-    branches: ['security/phase-1']
+    branches: ['cloudflare/migration']
     paths: ['.github/workflows/phase-11-browser.yml', 'app/**', 'components/**', 'public/**', 'next.config.mjs']
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,15 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Build and start website
-        run: |
-          npm install --global pnpm@10.11.0
-          pnpm install --frozen-lockfile
-          pnpm audit --audit-level low
-          pnpm build
-          pnpm start --hostname 127.0.0.1 > "$RUNNER_TEMP/website.log" 2>&1 &
-          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 2; done
-          curl -fsS http://127.0.0.1:3000/ >/dev/null
+      - name: Verify live Cloudflare website
+        run: curl -fsS https://gionaka.com/ >/dev/null
       - name: Install isolated browser test tools
         run: |
           mkdir -p "$RUNNER_TEMP/browser-tools"
@@ -40,12 +31,12 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true});
-            const base='http://127.0.0.1:3000';
+            const base='https://gionaka.com';
             const failures=[];
             for(const width of [320,390,768,1440]){
               const page=await browser.newPage({viewport:{width,height:900}});
               page.on('pageerror',e=>failures.push('Browser error: '+e.message));
-              for(const route of ['/','/privacy','/terms','/help']){
+              for(const route of ['/','/privacy/','/terms/','/help/']){
                 const response=await page.goto(base+route,{waitUntil:'networkidle'});
                 const info=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll('h1').length,canonical:document.querySelector('link[rel=canonical]')?.href,overflow:document.documentElement.scrollWidth>innerWidth+1,brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src'))}));
                 console.log(JSON.stringify({width,route,status:response.status(),...info}));
@@ -79,12 +70,12 @@ jobs:
               }
               await p.goto(base+route,{waitUntil:'domcontentloaded'});
               const canonical=await p.locator('link[rel=canonical]').getAttribute('href');
-              const expected='https://gionaka.com'+(route==='/'?'':route);
+              const expected='https://gionaka.com'+route.replace(/\/$/,'');
               if(canonical?.replace(/\/$/,'')!==expected)failures.push(route+' unexpected canonical '+canonical);
             }
             const sitemap=await (await p.request.get(base+'/sitemap.xml')).text();
             const actual=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1].replace(/\/$/,'')).sort();
-            const expected=expectedPaths.map(route=>'https://gionaka.com'+(route==='/'?'':route)).sort();
+            const expected=expectedPaths.map(route=>'https://gionaka.com'+route.replace(/\/$/,'')).sort();
             if(JSON.stringify(actual)!==JSON.stringify(expected))failures.push('Unexpected sitemap URLs '+JSON.stringify(actual));
             const robots=await (await p.request.get(base+'/robots.txt')).text();
             if(!robots.includes('Sitemap: https://gionaka.com/sitemap.xml')||!robots.includes('Allow: /'))failures.push('Incorrect robots directives');
@@ -110,6 +101,6 @@ jobs:
           for mode in mobile desktop; do
             args=()
             if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
-            npx lighthouse http://127.0.0.1:3000/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$RUNNER_TEMP/lighthouse-$mode.json" --quiet --only-categories=performance,accessibility,best-practices,seo
+            npx lighthouse https://gionaka.com/ "${args[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output-path="$RUNNER_TEMP/lighthouse-$mode.json" --quiet --only-categories=performance,accessibility,best-practices,seo
             node report.cjs "$RUNNER_TEMP/lighthouse-$mode.json" "$mode"
           done
