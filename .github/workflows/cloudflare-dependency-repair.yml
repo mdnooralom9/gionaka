@@ -23,7 +23,7 @@ jobs:
           delete p.dependencies['@vercel/analytics'];
           const o=p.pnpm.overrides;
           delete o['minimatch@>=7.0.0 <11.0.1'];
-          o['minimatch@>=7.0.0 <11.0.9']='11.0.8';
+          o['minimatch@>=7.0.0 <11.0.10']='11.0.10';
           o['cross-spawn@>=7.0.0 <7.1.1']='7.1.1';
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           JS
