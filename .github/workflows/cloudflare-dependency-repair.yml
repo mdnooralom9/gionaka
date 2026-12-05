@@ -1,0 +1,56 @@
+name: Cloudflare dependency repair
+on:
+  push:
+    branches: ['cloudflare/migration']
+    paths: ['.github/workflows/cloudflare-dependency-repair.yml']
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Apply targeted security patches
+        run: |
+          npm install --global pnpm@10.11.0
+          node <<'JS'
+          const fs=require('node:fs');
+          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+          delete p.dependencies['@vercel/analytics'];
+          const o=p.pnpm.overrides;
+          delete o['minimatch@>=7.0.0 <11.0.1'];
+          o['minimatch@>=7.0.0 <11.0.9']='11.0.8';
+          o['cross-spawn@>=7.0.0 <7.1.1']='7.1.1';
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          JS
+          pnpm install --no-frozen-lockfile
+          pnpm audit --audit-level low
+          pnpm lint
+          pnpm exec tsc --noEmit
+      - name: Verify static build
+        env:
+          GIONAKA_STATIC_EXPORT: '1'
+        run: |
+          pnpm build
+          test -s out/index.html
+          test -s out/privacy/index.html
+          test -s out/terms/index.html
+          test -s out/help/index.html
+          test -s out/robots.txt
+          test -s out/sitemap.xml
+          test -s out/_headers
+      - name: Commit verified dependency changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/cloudflare/migration
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json pnpm-lock.yaml
+          git commit -m 'security: patch cross-spawn and minimatch and remove unused Vercel analytics'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/cloudflare/migration
