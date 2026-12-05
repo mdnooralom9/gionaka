@@ -1,10 +1,13 @@
 /** @type {import('next').NextConfig} */
+const staticExport = process.env.GIONAKA_STATIC_EXPORT === '1'
 const nextConfig = {
+  ...(staticExport ? { output: 'export', trailingSlash: true } : {}),
   images: {
+    unoptimized: staticExport,
     formats: ['image/webp'],
     qualities: [75, 80],
   },
-  async headers() {
+  ...(!staticExport ? { async headers() {
     return [
       {
         source: '/:path*',
@@ -24,7 +27,7 @@ const nextConfig = {
         ],
       },
     ]
-  },
+  } } : {}),
 }
 
 export default nextConfig
