@@ -15,9 +15,9 @@ export function Hero() {
         </p>
 
         <h1 className="order-2 text-balance text-center text-[clamp(1.5rem,4vw,2.75rem)] font-extrabold leading-[1.05] tracking-tight text-foreground lg:col-start-1 lg:row-start-1 lg:text-left">
-          <span className="text-primary">Find Work</span>
+          <span className="text-[#0086a3]">Find Work</span>
           <span className="px-2 text-muted-foreground">|</span>
-          <span className="text-secondary">Hire Locally</span>
+          <span className="text-[#cf5600]">Hire Locally</span>
         </h1>
 
         <div className="order-3 grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3 lg:col-start-1 lg:row-start-3 lg:justify-start">
