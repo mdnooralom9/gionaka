@@ -35,12 +35,12 @@ export function Navbar() {
     ><nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6">
          <div className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:gap-3">
           <Image
-            src="/gionaka-logo.webp"
+            src="/gionaka-header.webp"
             alt="Gionaka"
-            width={170}
-            height={75}
+            width={300}
+            height={110}
             className="h-12 w-auto"
-            sizes="110px"
+            sizes="132px"
           />
           <span className="text-xs font-medium tracking-wide text-muted-foreground sm:text-sm">
             The Digital Labour Chowk
